@@ -8,14 +8,15 @@
 
 ## 一、履歷專案描述（可直接貼到 104）
 
-**AI 文件管理平台**｜個人專案｜Python、Django REST Framework、Gemini API、Chroma
+**AI 文件管理平台**｜個人專案｜Python、Django REST Framework、PostgreSQL、Docker、GitHub Actions、Gemini API、Chroma
 GitHub：https://github.com/haowei0818/ai-document-platform
 
 - 以 Django REST Framework 開發文件上傳與 RAG（檢索增強生成）問答 API，支援 `.txt` / `.pdf` / `.docx`，使用 JWT 認證，並依使用者隔離文件與問答結果
 - 設計 **LLM Service 層**作為所有 Gemini 呼叫的唯一入口：將錯誤分為暫時性與持續性，暫時性錯誤以指數退避自動重試，並統一轉成自訂例外，呼叫端不需接觸 SDK
 - 實作文件處理狀態（`pending` / `ready` / `failed`）與**冪等**的重新處理 API，確保向量資料庫只存放可用文件；刪除文件時同步清除向量
 - AI 服務無法使用時回傳 **503** 與統一錯誤格式，內部細節只寫入 log；每次 AI 呼叫留下**結構化 log**（耗時、重試次數、token 用量），且不含 prompt 與文件內容
-- 撰寫 **74 個自動化測試**：72 個以 mock 執行，不需 API key、不打網路；2 個真實 Gemini 整合測試預設跳過，用來確認 mock 與現實一致。採 TDD 開發，並以「故意改壞程式、確認測試變紅」驗證測試有效
+- 以 **Docker / docker compose** 打包（Django + gunicorn + PostgreSQL），一個指令啟動；**GitHub Actions CI** 每次 push 自動在 SQLite 與 PostgreSQL 上執行 lint 與全部測試
+- 撰寫 **82 個自動化測試**：80 個以 mock 執行，不需 API key、不打網路；2 個真實 Gemini 整合測試預設跳過，用來確認 mock 與現實一致。採 TDD 開發，並以「故意改壞程式、確認測試變紅」驗證測試有效
 - 製作**網頁操作介面**（Django template + 原生 JavaScript）與不需 API key 的**展示模式**，並以 Playwright 瀏覽器驗收腳本（24 項檢查）實際操作完整流程
 
 ---
@@ -69,7 +70,7 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 | log 不含 prompt 測試 | `test_logs_never_contain_prompt` |
 | PR | [#4 T6 503](https://github.com/haowei0818/ai-document-platform/pull/4)、[#6 T7 log](https://github.com/haowei0818/ai-document-platform/pull/6)、[#10 log 設定修正](https://github.com/haowei0818/ai-document-platform/pull/10) |
 
-### 5. 74 個測試、mock、整合測試、TDD
+### 5. 82 個測試、mock、整合測試、TDD
 
 | 模組 | 數量 |
 |---|---|
@@ -78,8 +79,9 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 | `documents/test_llm_service.py` | 14 |
 | `documents/test_demo_backend.py` | 7 |
 | `frontend/tests.py` | 6 |
+| `config/test_database.py` | 8 |
 | `documents/test_integration.py`（預設跳過） | 2 |
-| **合計** | **74**（預設 72 個執行，`OK (skipped=2)`） |
+| **合計** | **82**（預設 80 個執行，`OK (skipped=2)`；CI 在 SQLite、PostgreSQL 各跑一次） |
 
 | 佐證 | 位置 |
 |---|---|
@@ -96,6 +98,15 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 | 展示模式 | `documents/fake_gemini.py`、`LLMService._create_client`；README「三步驟試用」 |
 | 瀏覽器驗收 | `scripts/ui_smoke_test.py`（24 項檢查） |
 | PR | [#12 網頁操作介面與展示模式](https://github.com/haowei0818/ai-document-platform/pull/12) |
+
+### 7. Docker、PostgreSQL、CI
+
+| 佐證 | 位置 |
+|---|---|
+| Docker | `Dockerfile`、`docker-compose.yml`；README「用 Docker 啟動」 |
+| PostgreSQL | `config/database.py`（`DATABASE_URL`）、`config/test_database.py` |
+| CI | `.github/workflows/ci.yml`；README 的 CI 徽章 |
+| PR | [#13 CI、PostgreSQL、Docker](https://github.com/haowei0818/ai-document-platform/pull/13) |
 
 ---
 

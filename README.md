@@ -35,6 +35,7 @@
 
 ### 網頁操作介面與展示模式
 - [網頁操作介面、展示模式、後端補強、瀏覽器驗收抓到的 500](2026-12-19-web-ui-and-demo-mode.md)
+- [GitHub Actions CI、PostgreSQL、Docker](2026-12-20-ci-docker-postgres.md)
 
 ### 求職
 - [履歷對應資料：AI 文件管理平台](resume-ai-document-platform.md)（履歷描述、佐證、面試故事、常見問題）
