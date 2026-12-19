@@ -37,6 +37,7 @@
 - [網頁操作介面、展示模式、後端補強、瀏覽器驗收抓到的 500](2026-12-19-web-ui-and-demo-mode.md)
 - [GitHub Actions CI、PostgreSQL、Docker](2026-12-20-ci-docker-postgres.md)
 - [API 文件、背景處理、API 保護、RAG 品質評估](2026-12-20-api-docs-tasks-limits-rag-eval.md)
+- [第三輪提升：共用快取、自動重試、串流回答、混合檢索](2026-12-20-round3-retry-stream-hybrid.md)
 
 ### 求職
 - [履歷對應資料：AI 文件管理平台](resume-ai-document-platform.md)（履歷描述、佐證、面試故事、常見問題）
