@@ -33,6 +33,9 @@
 - [T8：真實 Gemini 整合測試、預設跳過、用真實錯誤驗證 T4](2026-11-13-t8-integration-tests.md)
 - [T9：文件與履歷更新 + T0～T9 總結](2026-11-13-t9-docs-and-summary.md)
 
+### 網頁操作介面與展示模式
+- [網頁操作介面、展示模式、後端補強、瀏覽器驗收抓到的 500](2026-12-19-web-ui-and-demo-mode.md)
+
 ### 求職
 - [履歷對應資料：AI 文件管理平台](resume-ai-document-platform.md)（履歷描述、佐證、面試故事、常見問題）
 
