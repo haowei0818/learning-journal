@@ -16,7 +16,9 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 - 實作文件處理狀態（`pending` / `ready` / `failed`）與**冪等**的重新處理 API，確保向量資料庫只存放可用文件；刪除文件時同步清除向量
 - AI 服務無法使用時回傳 **503** 與統一錯誤格式，內部細節只寫入 log；每次 AI 呼叫留下**結構化 log**（耗時、重試次數、token 用量），且不含 prompt 與文件內容
 - 以 **Docker / docker compose** 打包（Django + gunicorn + PostgreSQL），一個指令啟動；**GitHub Actions CI** 每次 push 自動在 SQLite 與 PostgreSQL 上執行 lint 與全部測試
-- 撰寫 **82 個自動化測試**：80 個以 mock 執行，不需 API key、不打網路；2 個真實 Gemini 整合測試預設跳過，用來確認 mock 與現實一致。採 TDD 開發，並以「故意改壞程式、確認測試變紅」驗證測試有效
+- 文件處理改為**背景工作**（Django 6 Tasks，佇列存於資料庫），並加上提問頻率限制、上傳大小限制、分頁與 **OpenAPI / Swagger** 文件
+- 建立 **RAG 品質評估**：20 題題庫量測檢索命中率與 MRR，比較不同切段大小
+- 撰寫 **109 個自動化測試**：107 個以 mock 執行，不需 API key、不打網路；2 個真實 Gemini 整合測試預設跳過，用來確認 mock 與現實一致。採 TDD 開發，並以「故意改壞程式、確認測試變紅」驗證測試有效
 - 製作**網頁操作介面**（Django template + 原生 JavaScript）與不需 API key 的**展示模式**，並以 Playwright 瀏覽器驗收腳本（24 項檢查）實際操作完整流程
 
 ---
@@ -70,7 +72,7 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 | log 不含 prompt 測試 | `test_logs_never_contain_prompt` |
 | PR | [#4 T6 503](https://github.com/haowei0818/ai-document-platform/pull/4)、[#6 T7 log](https://github.com/haowei0818/ai-document-platform/pull/6)、[#10 log 設定修正](https://github.com/haowei0818/ai-document-platform/pull/10) |
 
-### 5. 82 個測試、mock、整合測試、TDD
+### 5. 109 個測試、mock、整合測試、TDD
 
 | 模組 | 數量 |
 |---|---|
@@ -80,8 +82,13 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 | `documents/test_demo_backend.py` | 7 |
 | `frontend/tests.py` | 6 |
 | `config/test_database.py` | 8 |
+| `config/test_api_docs.py` | 4 |
+| `documents/test_background.py` | 7 |
+| `documents/test_api_limits.py` | 8 |
+| `documents/test_chroma_client.py` | 2 |
+| `documents/test_rag_eval.py` | 6 |
 | `documents/test_integration.py`（預設跳過） | 2 |
-| **合計** | **82**（預設 80 個執行，`OK (skipped=2)`；CI 在 SQLite、PostgreSQL 各跑一次） |
+| **合計** | **109**（預設 107 個執行，`OK (skipped=2)`；CI 在 SQLite、PostgreSQL 各跑一次） |
 
 | 佐證 | 位置 |
 |---|---|
@@ -107,6 +114,17 @@ GitHub：https://github.com/haowei0818/ai-document-platform
 | PostgreSQL | `config/database.py`（`DATABASE_URL`）、`config/test_database.py` |
 | CI | `.github/workflows/ci.yml`；README 的 CI 徽章 |
 | PR | [#13 CI、PostgreSQL、Docker](https://github.com/haowei0818/ai-document-platform/pull/13) |
+
+### 8. 背景處理、API 保護、API 文件、RAG 評估
+
+| 佐證 | 位置 |
+|---|---|
+| 背景處理 | `documents/tasks.py`、`documents/test_background.py`；docker compose 的 `worker` |
+| 處理途中被刪不留段落 | `test_document_deleted_while_processing_leaves_no_chunks` |
+| API 保護 | `documents/test_api_limits.py` |
+| API 文件 | `/api/docs/`、`config/test_api_docs.py`；CI 的 `spectacular --validate` |
+| RAG 評估 | `documents/rag_eval.py`、`manage.py evaluate_rag`、`docs/rag-evaluation.md` |
+| PR | [#14](https://github.com/haowei0818/ai-document-platform/pull/14) |
 
 ---
 
@@ -165,7 +183,8 @@ TDD 先看到紅燈；一跑就綠的測試，暫時把程式改壞，確認測�
 `_log_call()` 的參數裡根本沒有 prompt，也不記例外物件；測試用特殊字串當 prompt，檢查成功和失敗兩條路徑的 log 都沒有。
 
 **Q6：還有什麼可以改進？**（誠實回答已知限制）
-- 文件處理是同步的，大檔案會讓請求等很久，可以改成背景工作（例如 Celery）
+- 頻率限制的計數存在各 process 的記憶體，多 process 時不精準，可改用共用的 cache
+- RAG 評估題庫偏小，還沒用真的 Gemini 跑過
 - 指數退避沒有加 jitter，多個客戶端同時重試時可能撞在一起
 - 網頁把 JWT 存在 `localStorage`，公開上線前應改成 HttpOnly cookie
 - 429 的 `quotaId` 格式參考社群回報，還沒用真實資料驗證
