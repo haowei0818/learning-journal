@@ -38,6 +38,7 @@
 - [GitHub Actions CI、PostgreSQL、Docker](2026-12-20-ci-docker-postgres.md)
 - [API 文件、背景處理、API 保護、RAG 品質評估](2026-12-20-api-docs-tasks-limits-rag-eval.md)
 - [第三輪提升：共用快取、自動重試、串流回答、混合檢索](2026-12-20-round3-retry-stream-hybrid.md)
+- [用真的 Gemini 跑評估、正式環境的 SECRET_KEY 檢查](2026-12-23-gemini-eval-and-secret-key.md)
 
 ### 求職
 - [履歷對應資料：AI 文件管理平台](resume-ai-document-platform.md)（履歷描述、佐證、面試故事、常見問題）
